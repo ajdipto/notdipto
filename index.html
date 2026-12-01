@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayman Jarif Dipto // Cosmic Dossier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #040208;
+      --bg-transparent: rgba(18, 9, 34, 0.22);
+      --bg-transparent-hover: rgba(34, 17, 62, 0.36);
+      --bg-chess-sq-light: rgba(68, 41, 115, 0.45);
+      --bg-chess-sq-dark: rgba(20, 10, 38, 0.52);
+      --border: rgba(192, 132, 252, 0.28);
+      --border-bright: rgba(232, 121, 249, 0.58);
+      --purple-main: #a855f7;
+      --purple-glow: #e9d5ff;
+      --pink-accent: #f0abfc;
+      --text-primary: #ffffff;
+      --text-secondary: #ede9fe;
+      --text-muted: #c4b5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Space Grotesk', sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Fullscreen Cosmic Canvas */
+    #cosmos-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Sticky Transparent Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      background: rgba(6, 3, 14, 0.34);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0.95rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pink-accent);
+      box-shadow: 0 0 14px var(--pink-accent);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--pink-accent);
+    }
+
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid var(--border);
+      color: var(--purple-glow);
+      white-space: nowrap;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 5.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5rem;
+    }
+
+    /* Transparent Hero Section */
+    .hero-card {
+      background: var(--bg-transparent);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 2.8rem;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .spec-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--pink-accent);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      display: inline-block;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 5.2vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.9rem;
+      background: linear-gradient(135deg, #ffffff 25%, #f3e8ff 65%, #d8b4fe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 16px rgba(0, 0, 0, 0.75));
+    }
+
+    .tagline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      color: var(--purple-glow);
+      margin-bottom: 1.25rem;
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      background: rgba(168, 85, 247, 0.16);
+      border-left: 3px solid var(--pink-accent);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .intro-bio {
+      font-size: 1.04rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.8rem;
+      line-height: 1.78;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.88), rgba(217, 70, 239, 0.88));
+      color: #ffffff;
+      font-weight: 700;
+      border: 1px solid rgba(245, 208, 254, 0.5);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(232, 121, 249, 0.55);
+    }
+
+    .btn-ghost {
+      background: rgba(16, 8, 30, 0.35);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-bright);
+      background: var(--bg-transparent-hover);
+    }
+
+    /* Transparent Dossier Spec Box */
+    .dossier-panel {
+      background: rgba(12, 6, 24, 0.28);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border-bright);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .dossier-header {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--pink-accent);
+      letter-spacing: 0.1em;
+      padding-bottom: 0.85rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.2);
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .meta-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .meta-val {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Section Headers */
+    .section-head {
+      margin-bottom: 1.75rem;
+    }
+
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--pink-accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    h2 {
+      font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 680px;
+      margin-top: 0.45rem;
+    }
+
+    /* Featured Poem + Commentary Grid */
+    .poetry-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .poem-card {
+      position: relative;
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.24), rgba(15, 7, 29, 0.28));
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border-bright);
+      border-radius: 20px;
+      padding: 2.6rem 2.3rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .poem-card::before {
+      content: "“";
+      position: absolute;
+      top: -22px;
+      right: 24px;
+      font-family: 'Instrument Serif', serif;
+      font-size: 9.5rem;
+      color: rgba(232, 121, 249, 0.14);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .poem-badge {
+      display: inline-block;
+      width: fit-content;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.32rem 0.8rem;
+      border-radius: 6px;
+      background: rgba(168, 85, 247, 0.2);
+      color: var(--purple-glow);
+      border: 1px solid rgba(232, 121, 249, 0.45);
+      margin-bottom: 1.4rem;
+    }
+
+    .poem-lines {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(1.8rem, 3.4vw, 2.55rem);
+      line-height: 1.42;
+      color: #ffffff;
+      margin-bottom: 1.5rem;
+    }
+
+    .poem-lines p {
+      margin-bottom: 0.25rem;
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+
+    .poem-lines p:hover {
+      transform: translateX(8px);
+      color: var(--pink-accent);
+    }
+
+    .poem-author {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .poem-notes {
+      background: var(--bg-transparent);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.2rem;
+    }
+
+    .poem-notes h3 {
+      font-size: 1.15rem;
+      color: var(--pink-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .poem-notes p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.72;
+    }
+
+    .verse-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .verse-breakdown span strong {
+      color: var(--text-primary);
+    }
+
+    /* Transparent Descriptive Hobbies Grid */
+    .hobbies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .hobby-card {
+      background: var(--bg-transparent);
+      backdrop-filter: blur(3px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 1.45rem;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .hobby-card:hover {
+      background: var(--bg-transparent-hover);
+      border-color: var(--border-bright);
+      transform: translateY(-4px);
+    }
+
+    .hobby-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hobby-icon {
+      font-size: 1.5rem;
+    }
+
+    .hobby-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .hobby-title {
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: var(--text-primary);
+    }
+
+    .hobby-sub {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .hobby-card.featured-joke {
+      border-color: rgba(240, 171, 252, 0.58);
+      background: rgba(88, 28, 135, 0.22);
+    }
+
+    /* Interactive 2 AM Brain Terminal + Chaos Stats */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .stats-card, .terminal-card {
+      background: var(--bg-transparent);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.8rem;
+    }
+
+    .stats-card h3, .terminal-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-item {
+      margin-bottom: 1.15rem;
+    }
+
+    .stat-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9333ea, #d8b4fe, #f0abfc);
+      box-shadow: 0 0 12px rgba(216, 180, 254, 0.7);
+    }
+
+    .terminal-window {
+      background: rgba(8, 3, 18, 0.42);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      min-height: 155px;
+      color: #ffffff;
+      margin-bottom: 1rem;
+      line-height: 1.7;
+    }
+
+    .terminal-prompt {
+      color: var(--pink-accent);
+    }
+
+    .cmd-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .cmd-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      padding: 0.48rem 0.8rem;
+      border-radius: 7px;
+      background: rgba(168, 85, 247, 0.2);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cmd-btn:hover {
+      background: rgba(217, 70, 239, 0.75);
+      border-color: var(--pink-accent);
+    }
+
+    /* Playable 2-Player Chess Arena */
+    .chess-wrapper {
+      background: var(--bg-transparent);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2.2rem;
+      align-items: start;
+    }
+
+    .chess-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: min(430px, 84vw);
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--border-bright);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 35px rgba(168, 85, 247, 0.25);
+      user-select: none;
+    }
+
+    .sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.6rem, 4.4vw, 2.4rem);
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.15s ease;
+    }
+
+    .sq.light {
+      background-color: var(--bg-chess-sq-light);
+    }
+
+    .sq.dark {
+      background-color: var(--bg-chess-sq-dark);
+    }
+
+    .sq.selected {
+      background-color: rgba(192, 132, 252, 0.58) !important;
+      box-shadow: inset 0 0 0 2px #ffffff;
+    }
+
+    .sq.last-move {
+      background-color: rgba(232, 121, 249, 0.28);
+    }
+
+    .sq.in-check {
+      background-color: rgba(239, 68, 68, 0.62) !important;
+    }
+
+    .sq.legal-move::after {
+      content: "";
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 10px rgba(232, 121, 249, 0.9);
+      pointer-events: none;
+    }
+
+    .sq.legal-capture::after {
+      content: "";
+      position: absolute;
+      inset: 6%;
+      border-radius: 50%;
+      border: 3px solid rgba(244, 114, 182, 0.95);
+      pointer-events: none;
+    }
+
+    .piece-w {
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
+
+    .piece-b {
+      color: #e879f9;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98);
+    }
+
+    .chess-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      min-width: 220px;
+    }
+
+    .turn-banner {
+      padding: 0.95rem 1.15rem;
+      border-radius: 10px;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid var(--border-bright);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .turn-banner strong {
+      color: var(--pink-accent);
+    }
+
+    .captured-row {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      background: rgba(10, 4, 22, 0.36);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      min-height: 2.6rem;
+    }
+
+    .move-log {
+      background: rgba(10, 4, 22, 0.42);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      height: 165px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* Contact Section */
+    .contact-box {
+      background: var(--bg-transparent);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .contact-reply {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      color: #ffffff;
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px dashed var(--border-bright);
+      padding: 0.95rem 1.4rem;
+      border-radius: 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2.2rem 1.5rem;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: rgba(5, 2, 10, 0.35);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: rgba(30, 18, 52, 0.9);
+      border: 1px solid var(--pink-accent);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      padding: 0.75rem 1.1rem;
+      border-radius: 8px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .hero-card, .poetry-grid, .lab-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-card {
+        padding: 1.8rem;
+      }
+      .chess-wrapper {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .chess-sidebar {
+        width: 100%;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Cosmos Canvas (Giant Galaxies, Giant Black Hole, Planets, Rocket, Stars) -->
+  <canvas id="cosmos-canvas"></canvas>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>DIPTO // 324</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#identity">01. Identity</a></li>
+        <li><a href="#poetry">02. Verse</a></li>
+        <li><a href="#hobbies">03. Hobbies</a></li>
+        <li><a href="#brain-lab">04. 2AM Lab</a></li>
+        <li><a href="#chess-arena">05. Chess</a></li>
+        <li><a href="#contact">06. Contact</a></li>
+      </ul>
+      <span class="status-pill">CAFFEINE: 98%</span>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 01. Hero & Expanded Intro -->
+    <section id="identity" class="hero-card">
+      <div>
+        <span class="spec-tag">COSMIC STUDENT DOSSIER // PORTFOLIO-01</span>
+        <h1>Ayman Jarif Dipto</h1>
+        <div class="tagline">Surviving on caffeine and questionable sleep schedules.</div>
+
+        <p class="intro-bio">
+          I'm a student at <strong>Rajshahi Cantonment Public School and College</strong> who splits time between physical discipline and late-night mental rabbit holes. Whether I'm chasing clean reps in calisthenics and the gym, analyzing a tense chess endgame, or getting lost in psychological anime and cinema, I like diving deep into whatever catches my curiosity. When I'm not training or gaming past midnight, I'm usually writing short verses—or expertly putting off whatever I was supposed to finish ten minutes ago.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#chess-arena" class="btn btn-primary">Challenge Me in 1v1 Chess ↓</a>
+          <button class="btn btn-ghost" onclick="copyRoll()">Copy Roll: 324</button>
+        </div>
+      </div>
+
+      <!-- Structured Identity Spec Card -->
+      <div class="dossier-panel">
+        <div class="dossier-header">
+          <span>IDENTITY SPEC</span>
+          <span>STATUS: ONLINE</span>
+        </div>
+
+        <div class="meta-row">
+          <span class="meta-key">Full Name</span>
+          <span class="meta-val">Ayman Jarif Dipto</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">Roll Number</span>
+          <span class="meta-val">324</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">Form</span>
+          <span class="meta-val">Tagar</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">Institution</span>
+          <span class="meta-val">Rajshahi Cantonment Public School and College</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">Primary Operating Hours</span>
+          <span class="meta-val">11:30 PM – 3:00 AM</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Original Creativity / Poem + Author Reflection -->
+    <section id="poetry">
+      <div class="section-head">
+        <span class="section-num">02 // ORIGINAL CREATIVITY</span>
+        <h2>Featured Original Verse</h2>
+        <p class="section-desc">Written from scratch—a four-line snapshot of how time actually feels when you stop to think about it.</p>
+      </div>
+
+      <div class="poetry-grid">
+        <article class="poem-card">
+          <div>
+            <span class="poem-badge">Original Work • Written by Ayman Jarif Dipto</span>
+            <div class="poem-lines">
+              <p>Past has passed already</p>
+              <p>Future is yet a mystery</p>
+              <p>Present is not presentable</p>
+              <p>That's my story</p>
+            </div>
+          </div>
+          <div class="poem-author">— Ayman Jarif Dipto • Roll 324 • Form Tagar</div>
+        </article>
+
+        <aside class="poem-notes">
+          <div>
+            <h3>Behind the Four Lines</h3>
+            <p>
+              Most people try to make life sound like a polished highlight reel, even when everything in the moment feels chaotic and unfinished. These four lines capture that exact tension—accepting what's behind, respecting what's unknown, and owning the messy middle without pretending it's perfect.
+            </p>
+          </div>
+          <div class="verse-breakdown">
+            <span><strong>LINE 01:</strong> Acceptance of what can't be rewritten.</span>
+            <span><strong>LINE 02:</strong> Curiosity toward what hasn't happened yet.</span>
+            <span><strong>LINE 03–04:</strong> Brutal honesty wrapped in dry humor.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 03. Descriptive Hobbies & Interests -->
+    <section id="hobbies">
+      <div class="section-head">
+        <span class="section-num">03 // HOBBIES &amp; INTERESTS</span>
+        <h2>What Actually Occupies My Brain</h2>
+        <p class="section-desc">Hobbies, interests, and daily distractions—basically the same thing, just organized so it looks intentional.</p>
+      </div>
+
+      <div class="hobbies-grid">
+        <div class="hobby-card">
+          <div class="hobby-top">
+            <span class="hobby-icon">🎬</span>
+            <span class="hobby-code">LOG // 01</span>
+          </div>
+          <div class="hobby-title">Watching Movies</div>
+          <div class="hobby-sub">Always down for sharp storytelling, clever plot twists, and films that stick in your head long after the credits roll.</div>
+        </div>
+
+        <div class="hobby-card">
+          <div class="hobby-top">
+            <span class="hobby-icon">⚡</span>
+            <span class="hobby-code">LOG // 02</span>
+          </div>
+          <div class="hobby-title">Anime</div>
+          <div class="hobby-sub">Drawn to dark, psychological, and high-stakes narratives—usually telling myself "just one more episode" right before 2:30 AM.</div>
+        </div>
+
+        <div class="hobby-card">
+          <div class="hobby-top">
+            <span class="hobby-icon">🎮</span>
+            <span class="hobby-code">LOG // 03</span>
+          </div>
+          <div class="hobby-title">Late Night Gaming</div>
+          <div class="hobby-sub">For some reason my aim, reaction time, and game sense only reach peak form when the rest of the house is asleep.</div>
+        </div>
+
+        <div class="hobby-card">
+          <div class="hobby-top">
+            <span class="hobby-icon">🤸</span>
+            <span class="hobby-code">LOG // 04</span>
+          </div>
+          <div class="hobby-title">Calisthenics</div>
+          <div class="hobby-sub">Mastering bodyweight control, clean form, and progressive strength—proving you don't need fancy gear to push your limits.</div>
+        </div>
+
+        <div class="hobby-card">
+          <div class="hobby-top">
+            <span class="hobby-icon">🏋️</span>
+            <span class="hobby-code">LOG // 05</span>
+          </div>
+          <div class="hobby-title">Gym</div>
+          <div class="hobby-sub">Consistent resistance training fueled by discipline, progressive overload, and an arguably concerning amount of caffeine.</div>
+        </div>
+
+        <div class="hobby-card">
+          <div class="hobby-top">
+            <span class="hobby-icon">♟️</span>
+            <span class="hobby-code">LOG // 06</span>
+          </div>
+          <div class="hobby-title">Chess</div>
+          <div class="hobby-sub">Calculating five moves ahead like a grandmaster, only to hang my queen on move six with complete confidence.</div>
+        </div>
+
+        <div class="hobby-card">
+          <div class="hobby-top">
+            <span class="hobby-icon">⚽</span>
+            <span class="hobby-code">LOG // 07</span>
+          </div>
+          <div class="hobby-title">Football</div>
+          <div class="hobby-sub">Fast footwork, competitive matches, and never turning down a chance to hit the pitch when a game is on.</div>
+        </div>
+
+        <div class="hobby-card">
+          <div class="hobby-top">
+            <span class="hobby-icon">📱</span>
+            <span class="hobby-code">LOG // 08</span>
+          </div>
+          <div class="hobby-title">Doomscrolling</div>
+          <div class="hobby-sub">Unmatched thumb endurance—checking one quick reel and suddenly emerging forty-five minutes later with zero regrets.</div>
+        </div>
+
+        <div class="hobby-card featured-joke">
+          <div class="hobby-top">
+            <span class="hobby-icon">⏳</span>
+            <span class="hobby-code">CORE SKILL // 09</span>
+          </div>
+          <div class="hobby-title">Professional Procrastinator</div>
+          <div class="hobby-sub">Turning "I'll start at 8:00" into "8:17 is a weird time, might as well wait until 9:00" with undefeated consistency.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Interactive 2 AM Brain Lab -->
+    <section id="brain-lab">
+      <div class="section-head">
+        <span class="section-num">04 // DIAGNOSTICS &amp; HUMOR</span>
+        <h2>The 2:00 AM Brain Lab</h2>
+        <p class="section-desc">Live metrics and an interactive command terminal simulating what goes on inside my head late at night.</p>
+      </div>
+
+      <div class="lab-grid">
+        <div class="stats-card">
+          <h3><span>System Telemetry</span> <span style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--pink-accent);">v3.24</span></h3>
+
+          <div class="stat-item">
+            <div class="stat-label"><span>Caffeine Dependency</span><span>98%</span></div>
+            <div class="stat-bar"><div class="stat-fill" style="width: 98%;"></div></div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label"><span>Gym &amp; Calisthenics Effort</span><span>88%</span></div>
+            <div class="stat-bar"><div class="stat-fill" style="width: 88%;"></div></div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label"><span>Procrastination Mastery</span><span>100%</span></div>
+            <div class="stat-bar"><div class="stat-fill" style="width: 100%;"></div></div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label"><span>Sleep Schedule Stability</span><span>11%</span></div>
+            <div class="stat-bar"><div class="stat-fill" style="width: 11%;"></div></div>
+          </div>
+        </div>
+
+        <div class="terminal-card">
+          <h3><span>Interactive Brain Terminal</span> <span style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:var(--text-muted);">CLICK A COMMAND</span></h3>
+          <div class="terminal-window" id="terminal-output">
+            <span class="terminal-prompt">dipto@rcpsc-324:~$</span> System initialized. Click any command below to inspect current brain activity...
+          </div>
+          <div class="cmd-buttons">
+            <button class="cmd-btn" onclick="runCommand('excuse')">> run_excuse.exe</button>
+            <button class="cmd-btn" onclick="runCommand('sleep')">> check_sleep()</button>
+            <button class="cmd-btn" onclick="runCommand('chess')">> chess_strategy</button>
+            <button class="cmd-btn" onclick="runCommand('philosophy')">> midnight_thought</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. Playable 2-Player Chess -->
+    <section id="chess-arena">
+      <div class="section-head">
+        <span class="section-num">05 // INTERACTIVE ARENA</span>
+        <h2>Pass &amp; Play Chess (1v1)</h2>
+        <p class="section-desc">Challenge a friend sitting next to you. White moves first, then pass control to Black—includes legal move highlights, castling, en passant, and checkmate detection.</p>
+      </div>
+
+      <div class="chess-wrapper">
+        <div class="chess-board" id="chess-board"></div>
+
+        <div class="chess-sidebar">
+          <div class="turn-banner" id="turn-status">Turn: <strong>White (Player 1)</strong></div>
+
+          <div class="captured-row" id="captured-w">Captured by White: —</div>
+          <div class="captured-row" id="captured-b">Captured by Black: —</div>
+
+          <div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.4rem;">MOVE LOG</div>
+            <div class="move-log" id="move-log">Game ready. White to move.</div>
+          </div>
+
+          <button class="btn btn-primary" onclick="resetChess()" style="justify-content: center;">Reset Board</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. Contact -->
+    <section id="contact">
+      <div class="section-head">
+        <span class="section-num">06 // CONTACT</span>
+        <h2>Want to Reach Out?</h2>
+      </div>
+
+      <div class="contact-box">
+        <div>
+          <p style="color: var(--text-secondary); margin-bottom: 0.3rem;">Official communication policy:</p>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">No phone numbers. No socials. No carrier pigeons. Nice try.</p>
+        </div>
+        <div class="contact-reply">nahh, you wont get it vro 🥀</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Crafted by Ayman Jarif Dipto • Roll 324 • Form Tagar • Rajshahi Cantonment Public School and College
+  </footer>
+
+  <div class="toast" id="toast">Roll 324 copied to clipboard!</div>
+
+  <script>
+    /* ================================
+       1. COPY ROLL TOAST
+    ================================= */
+    function copyRoll() {
+      navigator.clipboard.writeText("Ayman Jarif Dipto - Roll: 324 - Form: Tagar - Rajshahi Cantonment Public School and College");
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    /* ================================
+       2. INTERACTIVE 2 AM TERMINAL
+    ================================= */
+    const COMMANDS = {
+      excuse: [
+        "> Executing run_excuse.exe...",
+        "Result: 'I was totally going to finish it tonight, bro, but my brain entered power-saving mode at 11:59 PM.'"
+      ],
+      sleep: [
+        "> Auditing sleep schedule...",
+        "Warning: Bedtime set to 11:00 PM. Actual sleep achieved: 2:47 AM after 4 anime episodes and 2 chess blunders."
+      ],
+      chess: [
+        "> Loading grandmaster_plan.sys...",
+        "Step 1: Play a solid opening. Step 2: Feel like a genius. Step 3: Accidentally leave Queen undefended. Step 4: Blame the mouse."
+      ],
+      philosophy: [
+        "> Retrieving 2:00 AM thought...",
+        "'Past has passed already / Future is yet a mystery / Present is not presentable / That's my story.'"
+      ]
+    };
+
+    let typingTimer = null;
+    function runCommand(key) {
+      const box = document.getElementById("terminal-output");
+      if (typingTimer) clearInterval(typingTimer);
+      const fullText = COMMANDS[key].join("\n");
+      let i = 0;
+      box.innerHTML = `<span class="terminal-prompt">dipto@rcpsc-324:~$</span> `;
+      typingTimer = setInterval(() => {
+        if (i < fullText.length) {
+          const ch = fullText[i] === "\n" ? "<br>" : fullText[i];
+          box.innerHTML += ch;
+          i++;
+        } else {
+          clearInterval(typingTimer);
+        }
+      }, 16);
+    }
+
+    /* ================================
+       3. MEGA COSMIC CANVAS:
+          - Massive Rotating Spiral Galaxies
+          - Giant Black Hole w/ Accretion Disk
+          - Ringed Planets + Rocket w/ Flame Trail
+    ================================= */
+    const canvas = document.getElementById("cosmos-canvas");
+    const ctx = canvas.getContext("2d");
+    let W, H;
+    let stars = [];
+    let shootingStars = [];
+    let galaxyA = [];
+    let galaxyB = [];
+    let time = 0;
+
+    function buildGalaxy(arms, countPerArm, maxRadius, twist) {
+      const pts = [];
+      for (let a = 0; a < arms; a++) {
+        const baseAngle = (a / arms) * Math.PI * 2;
+        for (let i = 0; i < countPerArm; i++) {
+          const ratio = i / countPerArm;
+          const radius = 20 + ratio * maxRadius;
+          const spiral = ratio * twist;
+          const scatter = (Math.random() - 0.5) * (0.38 + ratio * 0.65);
+          pts.push({
+            angle: baseAngle + spiral + scatter,
+            radius,
+            size: Math.random() * 2.5 + 0.7,
+            alpha: (1 - ratio * 0.68) * (Math.random() * 0.65 + 0.35),
+            hue: Math.random() > 0.35 ? "216, 180, 254" : "244, 114, 182"
+          });
+        }
+      }
+      return pts;
+    }
+
+    function initCosmos() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+
+      const starCount = Math.min(320, Math.floor((W * H) / 4500));
+      stars = Array.from({ length: starCount }, () => {
+        const depth = Math.random();
+        return {
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: depth < 0.65 ? Math.random() * 1.2 + 0.35 : Math.random() * 2.4 + 0.9,
+          vx: -(depth * 0.32 + 0.05),
+          vy: depth * 0.12 + 0.02,
+          alpha: Math.random() * 0.8 + 0.2,
+          phase: Math.random() * Math.PI * 2,
+          twinkle: Math.random() * 0.03 + 0.008,
+          color: Math.random() > 0.4 ? "233, 213, 255" : "255, 255, 255"
+        };
+      });
+
+      const scaleFactor = Math.max(0.85, Math.min(1.45, W / 1100));
+      galaxyA = buildGalaxy(4, 130, 340 * scaleFactor, 3.8);
+      galaxyB = buildGalaxy(3, 105, 260 * scaleFactor, 3.2);
+    }
+
+    function drawSpiralGalaxy(cx, cy, rotation, tiltAngle, flattenY, radiusScale, particles) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tiltAngle);
+      ctx.scale(1, flattenY);
+
+      const haloR = 370 * radiusScale;
+      const halo = ctx.createRadialGradient(0, 0, 12, 0, 0, haloR);
+      halo.addColorStop(0, "rgba(232, 121, 249, 0.38)");
+      halo.addColorStop(0.35, "rgba(147, 51, 234, 0.2)");
+      halo.addColorStop(0.75, "rgba(88, 28, 135, 0.08)");
+      halo.addColorStop(1, "rgba(4, 2, 8, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (const p of particles) {
+        const theta = p.angle + rotation;
+        const x = Math.cos(theta) * p.radius;
+        const y = Math.sin(theta) * p.radius;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.hue}, ${p.alpha})`;
+        ctx.fill();
+      }
+
+      const coreR = 62 * radiusScale;
+      const core = ctx.createRadialGradient(0, 0, 0, 0, 0, coreR);
+      core.addColorStop(0, "rgba(255, 250, 255, 0.96)");
+      core.addColorStop(0.42, "rgba(216, 180, 254, 0.62)");
+      core.addColorStop(1, "rgba(168, 85, 247, 0)");
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawGiantBlackHole(bx, by, spin, sizeScale) {
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.scale(sizeScale, sizeScale);
+
+      // Massive gravitational glow
+      const outerGlow = ctx.createRadialGradient(0, 0, 55, 0, 0, 270);
+      outerGlow.addColorStop(0, "rgba(217, 70, 239, 0.42)");
+      outerGlow.addColorStop(0.45, "rgba(126, 34, 206, 0.2)");
+      outerGlow.addColorStop(1, "rgba(4, 2, 8, 0)");
+      ctx.fillStyle = outerGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 270, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Back half of swirling accretion disk
+      ctx.save();
+      ctx.rotate(0.26);
+      ctx.scale(1, 0.31);
+      for (let r = 82; r <= 195; r += 11) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, Math.PI, Math.PI * 2);
+        ctx.strokeStyle = `rgba(232, 121, 249, ${0.48 - (r - 82) * 0.0028})`;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Event horizon + glowing photon ring
+      ctx.beginPath();
+      ctx.arc(0, 0, 66, 0, Math.PI * 2);
+      ctx.fillStyle = "#020105";
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "rgba(250, 232, 255, 0.92)";
+      ctx.shadowColor = "#e879f9";
+      ctx.shadowBlur = 26;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Front half of swirling accretion disk
+      ctx.save();
+      ctx.rotate(0.26);
+      ctx.scale(1, 0.31);
+      for (let r = 82; r <= 200; r += 10) {
+        const wave = Math.sin(spin + r * 0.05) * 0.06;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0.04 + wave, Math.PI - 0.04);
+        ctx.strokeStyle = r < 120
+          ? `rgba(255, 245, 255, ${0.82 - (r - 82) * 0.004})`
+          : `rgba(192, 132, 252, ${0.62 - (r - 82) * 0.003})`;
+        ctx.lineWidth = 6.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawRingedPlanet(px, py, radius) {
+      ctx.save();
+      ctx.translate(px, py);
+
+      const sphereGrad = ctx.createRadialGradient(-radius * 0.35, -radius * 0.35, radius * 0.1, 0, 0, radius);
+      sphereGrad.addColorStop(0, "#f3e8ff");
+      sphereGrad.addColorStop(0.45, "#9333ea");
+      sphereGrad.addColorStop(0.85, "#3b0764");
+      sphereGrad.addColorStop(1, "#090414");
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fillStyle = sphereGrad;
+      ctx.fill();
+
+      ctx.rotate(-0.42);
+      ctx.scale(1, 0.28);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.9, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(233, 213, 255, 0.44)";
+      ctx.lineWidth = 8;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 2.22, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(192, 132, 252, 0.26)";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawRocket(rx, ry, angle, flameFlicker) {
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(angle);
+      ctx.scale(1.15, 1.15);
+
+      // Flickering exhaust flame
+      const flameLen = 28 + flameFlicker * 14;
+      const flameGrad = ctx.createLinearGradient(0, 22, 0, 22 + flameLen);
+      flameGrad.addColorStop(0, "#ffffff");
+      flameGrad.addColorStop(0.35, "#f0abfc");
+      flameGrad.addColorStop(0.75, "#9333ea");
+      flameGrad.addColorStop(1, "rgba(147, 51, 234, 0)");
+
+      ctx.beginPath();
+      ctx.moveTo(-8, 22);
+      ctx.quadraticCurveTo(0, 22 + flameLen, 8, 22);
+      ctx.closePath();
+      ctx.fillStyle = flameGrad;
+      ctx.fill();
+
+      // Left & Right Fins
+      ctx.fillStyle = "#7e22ce";
+      ctx.beginPath();
+      ctx.moveTo(-11, 8);
+      ctx.lineTo(-22, 23);
+      ctx.lineTo(-10, 21);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(11, 8);
+      ctx.lineTo(22, 23);
+      ctx.lineTo(10, 21);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rocket Fuselage
+      const bodyGrad = ctx.createLinearGradient(-12, -28, 12, 22);
+      bodyGrad.addColorStop(0, "#ffffff");
+      bodyGrad.addColorStop(0.55, "#e9d5ff");
+      bodyGrad.addColorStop(1, "#a855f7");
+
+      ctx.beginPath();
+      ctx.moveTo(0, -32);
+      ctx.quadraticCurveTo(13, -10, 11, 21);
+      ctx.lineTo(-11, 21);
+      ctx.quadraticCurveTo(-13, -10, 0, -32);
+      ctx.closePath();
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(245, 208, 254, 0.85)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Purple accent band
+      ctx.fillStyle = "#6b21a8";
+      ctx.fillRect(-10.5, 11, 21, 5);
+
+      // Glowing porthole window
+      ctx.beginPath();
+      ctx.arc(0, -6, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#090414";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#d8b4fe";
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function animateCosmos() {
+      time += 0.0045;
+
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#05020b");
+      bgGrad.addColorStop(0.5, "#0d041c");
+      bgGrad.addColorStop(1, "#040109");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Twinkling stars
+      for (const s of stars) {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.phase += s.twinkle;
+        if (s.x < 0) s.x = W;
+        if (s.y > H) s.y = 0;
+
+        const alpha = Math.max(0.15, Math.min(1, s.alpha + Math.sin(s.phase) * 0.25));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${s.color}, ${alpha})`;
+        ctx.fill();
+      }
+
+      // 1. Massive Spiral Galaxy #1 (upper-left)
+      const g1X = W * 0.2 + Math.sin(time * 0.35) * 50;
+      const g1Y = H * 0.24 + Math.cos(time * 0.28) * 35;
+      drawSpiralGalaxy(g1X, g1Y, time * 0.7, -0.34, 0.52, 1.25, galaxyA);
+
+      // 2. Massive Spiral Galaxy #2 (lower-right / drifting)
+      const g2X = W * 0.78 + Math.cos(time * 0.26) * 45;
+      const g2Y = H * 0.76 + Math.sin(time * 0.32) * 32;
+      drawSpiralGalaxy(g2X, g2Y, -time * 0.55, 0.42, 0.48, 1.05, galaxyB);
+
+      // 3. Giant Black Hole w/ Swirling Accretion Disk (right-center)
+      const bhX = W * 0.81 + Math.cos(time * 0.3) * 28;
+      const bhY = H * 0.33 + Math.sin(time * 0.38) * 24;
+      drawGiantBlackHole(bhX, bhY, time * 2.4, 1.28);
+
+      // 4. Ringed Purple Planet (lower-left)
+      const plX = W * 0.15 + Math.cos(time * 0.25) * 35;
+      const plY = H * 0.78 + Math.sin(time * 0.3) * 20;
+      drawRingedPlanet(plX, plY, Math.min(54, W * 0.052));
+
+      // 5. Cruising Rocket w/ Exhaust Flame across space
+      const rocketProgress = (time * 0.14) % 1;
+      const rx = -80 + rocketProgress * (W + 180);
+      const ry = H * 0.62 - Math.sin(rocketProgress * Math.PI * 2) * (H * 0.18);
+      const dy = -Math.cos(rocketProgress * Math.PI * 2) * (H * 0.18) * (Math.PI * 2) / (W + 180);
+      const rocketAngle = Math.atan2(dy, 1) + Math.PI / 2;
+      const flicker = 0.5 + 0.5 * Math.sin(time * 45);
+      drawRocket(rx, ry, rocketAngle, flicker);
+
+      // Shooting meteors
+      if (Math.random() < 0.015 && shootingStars.length < 2) {
+        shootingStars.push({
+          x: Math.random() * W * 1.1,
+          y: Math.random() * H * 0.45,
+          len: Math.random() * 115 + 65,
+          speed: Math.random() * 10 + 7,
+          life: 1
+        });
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x -= st.speed;
+        st.y += st.speed * 0.52;
+        st.life -= 0.017;
+
+        if (st.life <= 0 || st.x < -150 || st.y > H + 150) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+
+        const tailX = st.x + st.len;
+        const tailY = st.y - st.len * 0.52;
+        const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${st.life})`);
+        grad.addColorStop(0.4, `rgba(232, 121, 249, ${st.life * 0.65})`);
+        grad.addColorStop(1, "rgba(168, 85, 247, 0)");
+
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      requestAnimationFrame(animateCosmos);
+    }
+
+    window.addEventListener("resize", initCosmos);
+    initCosmos();
+    animateCosmos();
+
+    /* ================================
+       4. PLAYABLE 2-PLAYER CHESS ENGINE
+    ================================= */
+    const GLYPHS = {
+      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+    };
+
+    const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    let board = [];
+    let turn = "w";
+    let selected = null;
+    let legalMoves = [];
+    let lastMove = null;
+    let enPassant = null;
+    let castling = { wK: true, wQ: true, bK: true, bQ: true };
+    let capturedW = [];
+    let capturedB = [];
+    let moveHistory = [];
+    let gameOver = false;
+
+    function resetChess() {
+      board = [
+        ["bR","bN","bB","bQ","bK","bB","bN","bR"],
+        ["bP","bP","bP","bP","bP","bP","bP","bP"],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        ["wP","wP","wP","wP","wP","wP","wP","wP"],
+        ["wR","wN","wB","wQ","wK","wB","wN","wR"]
+      ];
+      turn = "w";
+      selected = null;
+      legalMoves = [];
+      lastMove = null;
+      enPassant = null;
+      castling = { wK: true, wQ: true, bK: true, bQ: true };
+      capturedW = [];
+      capturedB = [];
+      moveHistory = [];
+      gameOver = false;
+      updateSidebar();
+      renderBoard();
+    }
+
+    function inBounds(r, c) {
+      return r >= 0 && r < 8 && c >= 0 && c < 8;
+    }
+
+    function cloneBoard(b) {
+      return b.map(row => [...row]);
+    }
+
+    function pseudoMoves(b, r, c, ep, castleRights) {
+      const piece = b[r][c];
+      if (!piece) return [];
+      const color = piece[0];
+      const type = piece[1];
+      const enemy = color === "w" ? "b" : "w";
+      const moves = [];
+
+      const addSlide = (dirs) => {
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc)) {
+            if (!b[nr][nc]) {
+              moves.push({ r: nr, c: nc });
+            } else {
+              if (b[nr][nc][0] === enemy) moves.push({ r: nr, c: nc });
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+      };
+
+      if (type === "P") {
+        const dir = color === "w" ? -1 : 1;
+        const startRow = color === "w" ? 6 : 1;
+        if (inBounds(r + dir, c) && !b[r + dir][c]) {
+          moves.push({ r: r + dir, c });
+          if (r === startRow && !b[r + 2 * dir][c]) {
+            moves.push({ r: r + 2 * dir, c, doublePush: true });
+          }
+        }
+        for (const dc of [-1, 1]) {
+          const nr = r + dir, nc = c + dc;
+          if (!inBounds(nr, nc)) continue;
+          if (b[nr][nc] && b[nr][nc][0] === enemy) {
+            moves.push({ r: nr, c: nc });
+          } else if (ep && ep.r === nr && ep.c === nc) {
+            moves.push({ r: nr, c: nc, isEnPassant: true });
+          }
+        }
+      } else if (type === "N") {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === enemy)) {
+            moves.push({ r: nr, c: nc });
+          }
+        }
+      } else if (type === "B") {
+        addSlide([[-1,-1],[-1,1],[1,-1],[1,1]]);
+      } else if (type === "R") {
+        addSlide([[-1,0],[1,0],[0,-1],[0,1]]);
+      } else if (type === "Q") {
+        addSlide([[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]);
+      } else if (type === "K") {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const nr = r + dr, nc = c + dc;
+            if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === enemy)) {
+              moves.push({ r: nr, c: nc });
+            }
+          }
+        }
+        if (castleRights) {
+          const row = color === "w" ? 7 : 0;
+          if (r === row && c === 4 && !isKingInCheck(b, color)) {
+            if (castleRights[color + "K"] && !b[row][5] && !b[row][6] && b[row][7] === color + "R") {
+              if (!isSquareAttacked(b, row, 5, enemy) && !isSquareAttacked(b, row, 6, enemy)) {
+                moves.push({ r: row, c: 6, castle: "K" });
+              }
+            }
+            if (castleRights[color + "Q"] && !b[row][3] && !b[row][2] && !b[row][1] && b[row][0] === color + "R") {
+              if (!isSquareAttacked(b, row, 3, enemy) && !isSquareAttacked(b, row, 2, enemy)) {
+                moves.push({ r: row, c: 2, castle: "Q" });
+              }
+            }
+          }
+        }
+      }
+      return moves;
+    }
+
+    function isSquareAttacked(b, tr, tc, byColor) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (b[r][c] && b[r][c][0] === byColor) {
+            const moves = pseudoMoves(b, r, c, null, null);
+            if (moves.some(m => m.r === tr && m.c === tc)) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function isKingInCheck(b, color) {
+      let kr = -1, kc = -1;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (b[r][c] === color + "K") {
+            kr = r;
+            kc = c;
+          }
+        }
+      }
+      if (kr === -1) return false;
+      return isSquareAttacked(b, kr, kc, color === "w" ? "b" : "w");
+    }
+
+    function applyMoveOnBoard(b, fromR, fromC, move) {
+      const next = cloneBoard(b);
+      const piece = next[fromR][fromC];
+      const color = piece[0];
+      next[fromR][fromC] = null;
+
+      if (move.isEnPassant) {
+        next[fromR][move.c] = null;
+      }
+      if (move.castle === "K") {
+        next[fromR][5] = next[fromR][7];
+        next[fromR][7] = null;
+      } else if (move.castle === "Q") {
+        next[fromR][3] = next[fromR][0];
+        next[fromR][0] = null;
+      }
+
+      if (piece[1] === "P" && (move.r === 0 || move.r === 7)) {
+        next[move.r][move.c] = color + "Q";
+      } else {
+        next[move.r][move.c] = piece;
+      }
+      return next;
+    }
+
+    function getLegalMoves(r, c) {
+      const piece = board[r][c];
+      if (!piece || piece[0] !== turn) return [];
+      const raw = pseudoMoves(board, r, c, enPassant, castling);
+      return raw.filter(m => {
+        const testBoard = applyMoveOnBoard(board, r, c, m);
+        return !isKingInCheck(testBoard, turn);
+      });
+    }
+
+    function hasAnyLegalMoves(color) {
+      const savedTurn = turn;
+      turn = color;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (board[r][c] && board[r][c][0] === color) {
+            if (getLegalMoves(r, c).length > 0) {
+              turn = savedTurn;
+              return true;
+            }
+          }
+        }
+      }
+      turn = savedTurn;
+      return false;
+    }
+
+    function onSquareClick(r, c) {
+      if (gameOver) return;
+
+      const chosenMove = legalMoves.find(m => m.r === r && m.c === c);
+      if (selected && chosenMove) {
+        executeMove(selected.r, selected.c, chosenMove);
+        return;
+      }
+
+      if (board[r][c] && board[r][c][0] === turn) {
+        selected = { r, c };
+        legalMoves = getLegalMoves(r, c);
+      } else {
+        selected = null;
+        legalMoves = [];
+      }
+      renderBoard();
+    }
+
+    function executeMove(fromR, fromC, move) {
+      const piece = board[fromR][fromC];
+      const target = move.isEnPassant ? board[fromR][move.c] : board[move.r][move.c];
+
+      if (target) {
+        if (turn === "w") capturedW.push(GLYPHS[target]);
+        else capturedB.push(GLYPHS[target]);
+      }
+
+      if (piece === "wK") { castling.wK = false; castling.wQ = false; }
+      if (piece === "bK") { castling.bK = false; castling.bQ = false; }
+      if (piece === "wR" && fromR === 7 && fromC === 0) castling.wQ = false;
+      if (piece === "wR" && fromR === 7 && fromC === 7) castling.wK = false;
+      if (piece === "bR" && fromR === 0 && fromC === 0) castling.bQ = false;
+      if (piece === "bR" && fromR === 0 && fromC === 7) castling.bK = false;
+
+      board = applyMoveOnBoard(board, fromR, fromC, move);
+
+      if (move.doublePush) {
+        enPassant = { r: (fromR + move.r) / 2, c: fromC };
+      } else {
+        enPassant = null;
+      }
+
+      const notation = `${GLYPHS[piece]} ${FILES[fromC]}${8 - fromR} → ${FILES[move.c]}${8 - move.r}`;
+      moveHistory.push(notation);
+      lastMove = { fromR, fromC, toR: move.r, toC: move.c };
+
+      turn = turn === "w" ? "b" : "w";
+      selected = null;
+      legalMoves = [];
+
+      const inCheck = isKingInCheck(board, turn);
+      const anyMoves = hasAnyLegalMoves(turn);
+
+      if (!anyMoves) {
+        gameOver = true;
+        if (inCheck) {
+          const winner = turn === "w" ? "Black (Player 2)" : "White (Player 1)";
+          document.getElementById("turn-status").innerHTML = `<strong>CHECKMATE!</strong> ${winner} wins!`;
+        } else {
+          document.getElementById("turn-status").innerHTML = `<strong>STALEMATE!</strong> Game drawn.`;
+        }
+      } else {
+        const label = turn === "w" ? "White (Player 1)" : "Black (Player 2)";
+        document.getElementById("turn-status").innerHTML = inCheck
+          ? `Turn: <strong>${label}</strong> — <span style="color:#f472b6;">CHECK!</span>`
+          : `Turn: <strong>${label}</strong>`;
+      }
+
+      updateSidebar(true);
+      renderBoard();
+    }
+
+    function updateSidebar(keepStatus = false) {
+      if (!keepStatus) {
+        document.getElementById("turn-status").innerHTML = `Turn: <strong>White (Player 1)</strong>`;
+      }
+      document.getElementById("captured-w").textContent =
+        "Captured by White: " + (capturedW.length ? capturedW.join(" ") : "—");
+      document.getElementById("captured-b").textContent =
+        "Captured by Black: " + (capturedB.length ? capturedB.join(" ") : "—");
+
+      const logEl = document.getElementById("move-log");
+      if (!moveHistory.length) {
+        logEl.textContent = "Game ready. White to move.";
+      } else {
+        logEl.innerHTML = moveHistory
+          .map((m, idx) => `${idx + 1}. ${m}`)
+          .join("<br>");
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById("chess-board");
+      boardEl.innerHTML = "";
+      const kingChecked = isKingInCheck(board, turn);
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement("div");
+          sq.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+
+          if (selected && selected.r === r && selected.c === c) {
+            sq.classList.add("selected");
+          }
+          if (lastMove && ((lastMove.fromR === r && lastMove.fromC === c) || (lastMove.toR === r && lastMove.toC === c))) {
+            sq.classList.add("last-move");
+          }
+
+          const moveTarget = legalMoves.find(m => m.r === r && m.c === c);
+          if (moveTarget) {
+            sq.classList.add(board[r][c] || moveTarget.isEnPassant ? "legal-capture" : "legal-move");
+          }
+
+          const piece = board[r][c];
+          if (piece) {
+            if (kingChecked && piece === turn + "K") {
+              sq.classList.add("in-check");
+            }
+            const span = document.createElement("span");
+            span.className = piece[0] === "w" ? "piece-w" : "piece-b";
+            span.textContent = GLYPHS[piece];
+            sq.appendChild(span);
+          }
+
+          sq.addEventListener("click", () => onSquareClick(r, c));
+          boardEl.appendChild(sq);
+        }
+      }
+    }
+
+    resetChess();
+  </script>
+</body>
+</html>
